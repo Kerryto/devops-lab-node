@@ -344,7 +344,7 @@
             },
             "body": {
               "mode": "raw",
-              "raw": "{\n  \"doctor\": \"Alice Dupont\",\n  \"patient\": \"Lina\",\n  \"date\": \"2026-12-01\"\n}",
+              "raw": "{\n  \"tutorId\": 1,\n  \"studentId\": 3,\n  \"slotId\": 20,\n  \"subject\": \"Mathématiques\",\n  \"note\": \"Préparation du bac\"\n}",
               "options": {
                 "raw": {
                   "language": "json"
@@ -391,7 +391,7 @@
             },
             "body": {
               "mode": "raw",
-              "raw": "{\n  \"patient\": \"Lina\"\n}",
+              "raw": "{\n  \"studentId\": 3\n}",
               "options": {
                 "raw": {
                   "language": "json"
