@@ -26,6 +26,13 @@ jobs:
       - name: Install dependencies
         run: npm ci
 
+      # 3b) Cache du binaire mongod téléchargé par mongodb-memory-server (tests Lab 7)
+      - name: Cache MongoDB binary
+        uses: actions/cache@v4
+        with:
+          path: ~/.cache/mongodb-binaries
+          key: mongodb-binaries-${{ runner.os }}-${{ hashFiles('package-lock.json') }}
+
       # 4) Lint
       - name: Lint
         run: npm run lint

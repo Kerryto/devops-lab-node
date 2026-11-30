@@ -1,7 +1,8 @@
-/* /**
+/**
  * Express app configuration.
  * Responsibilities:
  *  - Base routes (/, /health)
+ *  - API TutorMatch (/api/users, /api/tutors, /api/subjects, /api/slots, /api/appointments, /api/reviews)
  *  - Auto-mount all routers in src/routes/auto/*.route.js
  *  - Global error handler (consistent JSON for errors)
  */
@@ -10,8 +11,12 @@ import fs from 'node:fs'
 import path from 'node:path'
 import { fileURLToPath, pathToFileURL } from 'node:url'
 import { errorHandler } from './utils/errorHandler.js'
-import appointmentsRouter from './routes/appointments.route.js'
-import subjectsRouter from './routes/subjects.route.js'
+import userRoutes from './routes/user.routes.js'
+import tutorRoutes from './routes/tutor.routes.js'
+import subjectRoutes from './routes/subject.routes.js'
+import slotRoutes from './routes/slot.routes.js'
+import appointmentRoutes from './routes/appointment.routes.js'
+import reviewRoutes from './routes/review.routes.js'
 
 const __filename = fileURLToPath(import.meta.url)
 const __dirname = path.dirname(__filename)
@@ -24,10 +29,14 @@ app.use(express.json())
 app.get('/', (_req, res) => res.json({ ok: true, message: 'Hello from CI/CD demo 👋' }))
 app.get('/health', (_req, res) => res.status(200).send('OK'))
 
-// Appointments API (SCRUM-63)
-app.use('/api/appointments', appointmentsRouter)
-// Subjects API (SCRUM-68)
-app.use('/api/subjects', subjectsRouter)
+// API TutorMatch (Lab 7 : MVC + MongoDB) — routes → contrôleurs → modèles Mongoose
+app.use('/api/users', userRoutes)
+app.use('/api/tutors', tutorRoutes)
+app.use('/api/subjects', subjectRoutes)
+app.use('/api/slots', slotRoutes)
+app.use('/api/appointments', appointmentRoutes)
+app.use('/api/reviews', reviewRoutes)
+
 // Auto-mount all routers placed under src/routes/auto
 const autoDir = path.join(__dirname, 'routes', 'auto')
 if (fs.existsSync(autoDir)) {

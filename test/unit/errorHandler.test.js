@@ -29,3 +29,26 @@ describe('errorHandler', () => {
     expect(res.body).toEqual({ error: true, message: 'teapot' })
   })
 })
+
+describe('errorHandler : erreurs Mongoose / MongoDB', () => {
+  it('ValidationError → 400 avec les messages du schéma', () => {
+    const res = makeRes()
+    errorHandler({ name: 'ValidationError', errors: { a: { message: 'a manquant' }, b: { message: 'b invalide' } } }, {}, res, () => {})
+    expect(res.statusCode).toBe(400)
+    expect(res.body.message).toBe('a manquant, b invalide')
+  })
+
+  it('CastError → 400', () => {
+    const res = makeRes()
+    errorHandler({ name: 'CastError', path: '_id', value: 'abc' }, {}, res, () => {})
+    expect(res.statusCode).toBe(400)
+    expect(res.body.message).toMatch(/_id/)
+  })
+
+  it('doublon (code 11000) → 409', () => {
+    const res = makeRes()
+    errorHandler({ code: 11000, keyValue: { email: 'x@y.fr' } }, {}, res, () => {})
+    expect(res.statusCode).toBe(409)
+    expect(res.body.message).toMatch(/email/)
+  })
+})

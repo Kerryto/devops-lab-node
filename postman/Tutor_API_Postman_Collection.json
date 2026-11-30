@@ -1,61 +1,24 @@
 {
   "info": {
-    "_postman_id": "f5e123ef-b5d3-4031-a5a7-07430a33fa57",
-    "name": "Tutor_API_Tests",
-    "description": "TutorMatch API - Lab 5 & 6. Start the API with `npm run dev` before running the collection.",
+    "name": "TutorMatch API (Lab 7 – MongoDB)",
+    "description": "Collection TutorMatch : à lancer dans l'ordre (Run collection). Les ids créés sont gardés dans les variables de collection.",
     "schema": "https://schema.getpostman.com/json/collection/v2.1.0/collection.json"
   },
   "item": [
     {
-      "name": "Tutors",
+      "name": "Users",
       "item": [
         {
-          "name": "GET /api/tutors",
+          "name": "POST /api/users",
           "event": [
             {
               "listen": "test",
               "script": {
                 "type": "text/javascript",
                 "exec": [
-                  "pm.test(\"Status code is 200\", function () {",
-                  "  pm.response.to.have.status(200)",
-                  "})",
-                  "pm.test(\"Response is an array\", function () {",
-                  "  pm.expect(pm.response.json()).to.be.an(\"array\")",
-                  "})"
-                ]
-              }
-            }
-          ],
-          "request": {
-            "method": "GET",
-            "header": [],
-            "url": {
-              "raw": "{{baseUrl}}/api/tutors",
-              "host": [
-                "{{baseUrl}}"
-              ],
-              "path": [
-                "api",
-                "tutors"
-              ]
-            }
-          }
-        },
-        {
-          "name": "POST /api/tutors",
-          "event": [
-            {
-              "listen": "test",
-              "script": {
-                "type": "text/javascript",
-                "exec": [
-                  "pm.test(\"Status code is 201\", function () {",
-                  "  pm.response.to.have.status(201)",
-                  "})",
-                  "pm.test(\"Response has an id\", function () {",
-                  "  pm.expect(pm.response.json()).to.have.property(\"id\")",
-                  "})"
+                  "pm.test('Status 201', () => pm.response.to.have.status(201));",
+                  "pm.test('Prénom mis en forme par le middleware', () => pm.expect(pm.response.json().firstName).to.eql('Léa'));",
+                  "pm.collectionVariables.set('studentId', pm.response.json()._id);"
                 ]
               }
             }
@@ -69,18 +32,18 @@
               }
             ],
             "url": {
-              "raw": "{{baseUrl}}/api/tutors",
+              "raw": "{{baseUrl}}/api/users",
               "host": [
                 "{{baseUrl}}"
               ],
               "path": [
                 "api",
-                "tutors"
+                "users"
               ]
             },
             "body": {
               "mode": "raw",
-              "raw": "{\n  \"name\": \"Jean Dupont\",\n  \"subject\": \"Informatique\",\n  \"city\": \"Paris\",\n  \"price\": 30\n}",
+              "raw": "{\n  \"firstName\": \"léa\",\n  \"lastName\": \"martin\",\n  \"email\": \"lea.{{$timestamp}}@mail.fr\",\n  \"role\": \"STUDENT\"\n}",
               "options": {
                 "raw": {
                   "language": "json"
@@ -90,19 +53,156 @@
           }
         },
         {
-          "name": "POST /api/tutors - missing field (400)",
+          "name": "GET /api/users?role=STUDENT",
           "event": [
             {
               "listen": "test",
               "script": {
                 "type": "text/javascript",
                 "exec": [
-                  "pm.test(\"Status code is 400\", function () {",
-                  "  pm.response.to.have.status(400)",
-                  "})",
-                  "pm.test(\"Response has an error message\", function () {",
-                  "  pm.expect(pm.response.json()).to.have.property(\"error\")",
-                  "})"
+                  "pm.test('Status 200', () => pm.response.to.have.status(200));",
+                  "pm.test('Que des élèves', () => pm.response.json().forEach(u => pm.expect(u.role).to.eql('STUDENT')));"
+                ]
+              }
+            }
+          ],
+          "request": {
+            "method": "GET",
+            "header": [],
+            "url": {
+              "raw": "{{baseUrl}}/api/users?role=STUDENT",
+              "host": [
+                "{{baseUrl}}"
+              ],
+              "path": [
+                "api",
+                "users"
+              ],
+              "query": [
+                {
+                  "key": "role",
+                  "value": "STUDENT"
+                }
+              ]
+            }
+          }
+        },
+        {
+          "name": "GET /api/users/:id",
+          "event": [
+            {
+              "listen": "test",
+              "script": {
+                "type": "text/javascript",
+                "exec": [
+                  "pm.test('Status 200', () => pm.response.to.have.status(200));"
+                ]
+              }
+            }
+          ],
+          "request": {
+            "method": "GET",
+            "header": [],
+            "url": {
+              "raw": "{{baseUrl}}/api/users/{{studentId}}",
+              "host": [
+                "{{baseUrl}}"
+              ],
+              "path": [
+                "api",
+                "users",
+                "{{studentId}}"
+              ]
+            }
+          }
+        },
+        {
+          "name": "POST /api/users - email invalide (400)",
+          "event": [
+            {
+              "listen": "test",
+              "script": {
+                "type": "text/javascript",
+                "exec": [
+                  "pm.test('Status 400', () => pm.response.to.have.status(400));",
+                  "pm.test('Format d’erreur', () => pm.expect(pm.response.json().error).to.eql(true));"
+                ]
+              }
+            }
+          ],
+          "request": {
+            "method": "POST",
+            "header": [
+              {
+                "key": "Content-Type",
+                "value": "application/json"
+              }
+            ],
+            "url": {
+              "raw": "{{baseUrl}}/api/users",
+              "host": [
+                "{{baseUrl}}"
+              ],
+              "path": [
+                "api",
+                "users"
+              ]
+            },
+            "body": {
+              "mode": "raw",
+              "raw": "{\n  \"firstName\": \"A\",\n  \"lastName\": \"B\",\n  \"email\": \"pas-un-email\"\n}",
+              "options": {
+                "raw": {
+                  "language": "json"
+                }
+              }
+            }
+          }
+        },
+        {
+          "name": "GET /api/users/:id - id mal formé (400)",
+          "event": [
+            {
+              "listen": "test",
+              "script": {
+                "type": "text/javascript",
+                "exec": [
+                  "pm.test('Status 400', () => pm.response.to.have.status(400));"
+                ]
+              }
+            }
+          ],
+          "request": {
+            "method": "GET",
+            "header": [],
+            "url": {
+              "raw": "{{baseUrl}}/api/users/123",
+              "host": [
+                "{{baseUrl}}"
+              ],
+              "path": [
+                "api",
+                "users",
+                "123"
+              ]
+            }
+          }
+        }
+      ]
+    },
+    {
+      "name": "Tutors",
+      "item": [
+        {
+          "name": "POST /api/tutors",
+          "event": [
+            {
+              "listen": "test",
+              "script": {
+                "type": "text/javascript",
+                "exec": [
+                  "pm.test('Status 201', () => pm.response.to.have.status(201));",
+                  "pm.collectionVariables.set('tutorId', pm.response.json()._id);"
                 ]
               }
             }
@@ -127,7 +227,128 @@
             },
             "body": {
               "mode": "raw",
-              "raw": "{\n  \"city\": \"Paris\",\n  \"price\": 30\n}",
+              "raw": "{\n  \"name\": \"Alice Dupont\",\n  \"subject\": \"Mathématiques\",\n  \"city\": \"Paris\",\n  \"price\": 20\n}",
+              "options": {
+                "raw": {
+                  "language": "json"
+                }
+              }
+            }
+          }
+        },
+        {
+          "name": "GET /api/tutors?city=paris",
+          "event": [
+            {
+              "listen": "test",
+              "script": {
+                "type": "text/javascript",
+                "exec": [
+                  "pm.test('Status 200', () => pm.response.to.have.status(200));",
+                  "pm.test('Que des tuteurs à Paris', () => pm.response.json().forEach(t => pm.expect(t.city).to.eql('Paris')));"
+                ]
+              }
+            }
+          ],
+          "request": {
+            "method": "GET",
+            "header": [],
+            "url": {
+              "raw": "{{baseUrl}}/api/tutors?city=paris",
+              "host": [
+                "{{baseUrl}}"
+              ],
+              "path": [
+                "api",
+                "tutors"
+              ],
+              "query": [
+                {
+                  "key": "city",
+                  "value": "paris"
+                }
+              ]
+            }
+          }
+        },
+        {
+          "name": "PUT /api/tutors/:id",
+          "event": [
+            {
+              "listen": "test",
+              "script": {
+                "type": "text/javascript",
+                "exec": [
+                  "pm.test('Status 200', () => pm.response.to.have.status(200));",
+                  "pm.test('Prix modifié', () => pm.expect(pm.response.json().price).to.eql(22));"
+                ]
+              }
+            }
+          ],
+          "request": {
+            "method": "PUT",
+            "header": [
+              {
+                "key": "Content-Type",
+                "value": "application/json"
+              }
+            ],
+            "url": {
+              "raw": "{{baseUrl}}/api/tutors/{{tutorId}}",
+              "host": [
+                "{{baseUrl}}"
+              ],
+              "path": [
+                "api",
+                "tutors",
+                "{{tutorId}}"
+              ]
+            },
+            "body": {
+              "mode": "raw",
+              "raw": "{\n  \"price\": 22\n}",
+              "options": {
+                "raw": {
+                  "language": "json"
+                }
+              }
+            }
+          }
+        },
+        {
+          "name": "POST /api/tutors - champ manquant (400)",
+          "event": [
+            {
+              "listen": "test",
+              "script": {
+                "type": "text/javascript",
+                "exec": [
+                  "pm.test('Status 400', () => pm.response.to.have.status(400));"
+                ]
+              }
+            }
+          ],
+          "request": {
+            "method": "POST",
+            "header": [
+              {
+                "key": "Content-Type",
+                "value": "application/json"
+              }
+            ],
+            "url": {
+              "raw": "{{baseUrl}}/api/tutors",
+              "host": [
+                "{{baseUrl}}"
+              ],
+              "path": [
+                "api",
+                "tutors"
+              ]
+            },
+            "body": {
+              "mode": "raw",
+              "raw": "{\n  \"city\": \"Lyon\"\n}",
               "options": {
                 "raw": {
                   "language": "json"
@@ -139,55 +360,17 @@
       ]
     },
     {
-      "name": "Reviews",
+      "name": "Subjects",
       "item": [
         {
-          "name": "GET /api/reviews",
+          "name": "POST /api/subjects",
           "event": [
             {
               "listen": "test",
               "script": {
                 "type": "text/javascript",
                 "exec": [
-                  "pm.test(\"Status code is 200\", function () {",
-                  "  pm.response.to.have.status(200)",
-                  "})",
-                  "pm.test(\"Response is an array\", function () {",
-                  "  pm.expect(pm.response.json()).to.be.an(\"array\")",
-                  "})"
-                ]
-              }
-            }
-          ],
-          "request": {
-            "method": "GET",
-            "header": [],
-            "url": {
-              "raw": "{{baseUrl}}/api/reviews",
-              "host": [
-                "{{baseUrl}}"
-              ],
-              "path": [
-                "api",
-                "reviews"
-              ]
-            }
-          }
-        },
-        {
-          "name": "POST /api/reviews",
-          "event": [
-            {
-              "listen": "test",
-              "script": {
-                "type": "text/javascript",
-                "exec": [
-                  "pm.test(\"Status code is 201\", function () {",
-                  "  pm.response.to.have.status(201)",
-                  "})",
-                  "pm.test(\"Response has an id\", function () {",
-                  "  pm.expect(pm.response.json()).to.have.property(\"id\")",
-                  "})"
+                  "pm.test('Status 201', () => pm.response.to.have.status(201));"
                 ]
               }
             }
@@ -201,18 +384,18 @@
               }
             ],
             "url": {
-              "raw": "{{baseUrl}}/api/reviews",
+              "raw": "{{baseUrl}}/api/subjects",
               "host": [
                 "{{baseUrl}}"
               ],
               "path": [
                 "api",
-                "reviews"
+                "subjects"
               ]
             },
             "body": {
               "mode": "raw",
-              "raw": "{\n  \"tutorId\": 1,\n  \"studentName\": \"Chloé\",\n  \"rating\": 5,\n  \"comment\": \"Très pédagogue\"\n}",
+              "raw": "{\n  \"name\": \"Matière {{$timestamp}}\",\n  \"levels\": [\n    \"LYCEE\"\n  ]\n}",
               "options": {
                 "raw": {
                   "language": "json"
@@ -222,19 +405,48 @@
           }
         },
         {
-          "name": "POST /api/reviews - invalid rating (400)",
+          "name": "GET /api/subjects?level=LYCEE",
           "event": [
             {
               "listen": "test",
               "script": {
                 "type": "text/javascript",
                 "exec": [
-                  "pm.test(\"Status code is 400\", function () {",
-                  "  pm.response.to.have.status(400)",
-                  "})",
-                  "pm.test(\"Response has an error message\", function () {",
-                  "  pm.expect(pm.response.json()).to.have.property(\"error\")",
-                  "})"
+                  "pm.test('Status 200', () => pm.response.to.have.status(200));"
+                ]
+              }
+            }
+          ],
+          "request": {
+            "method": "GET",
+            "header": [],
+            "url": {
+              "raw": "{{baseUrl}}/api/subjects?level=LYCEE",
+              "host": [
+                "{{baseUrl}}"
+              ],
+              "path": [
+                "api",
+                "subjects"
+              ],
+              "query": [
+                {
+                  "key": "level",
+                  "value": "LYCEE"
+                }
+              ]
+            }
+          }
+        },
+        {
+          "name": "POST /api/subjects - niveau invalide (400)",
+          "event": [
+            {
+              "listen": "test",
+              "script": {
+                "type": "text/javascript",
+                "exec": [
+                  "pm.test('Status 400', () => pm.response.to.have.status(400));"
                 ]
               }
             }
@@ -248,18 +460,160 @@
               }
             ],
             "url": {
-              "raw": "{{baseUrl}}/api/reviews",
+              "raw": "{{baseUrl}}/api/subjects",
               "host": [
                 "{{baseUrl}}"
               ],
               "path": [
                 "api",
-                "reviews"
+                "subjects"
               ]
             },
             "body": {
               "mode": "raw",
-              "raw": "{\n  \"tutorId\": 1,\n  \"studentName\": \"Chloé\",\n  \"rating\": 9\n}",
+              "raw": "{\n  \"name\": \"Chimie\",\n  \"levels\": [\n    \"MASTER\"\n  ]\n}",
+              "options": {
+                "raw": {
+                  "language": "json"
+                }
+              }
+            }
+          }
+        }
+      ]
+    },
+    {
+      "name": "Slots",
+      "item": [
+        {
+          "name": "POST /api/slots",
+          "event": [
+            {
+              "listen": "prerequest",
+              "script": {
+                "type": "text/javascript",
+                "exec": [
+                  "// Créneau dans 7 jours, d'une heure",
+                  "const start = new Date(Date.now() + 7 * 24 * 3600 * 1000);",
+                  "pm.collectionVariables.set('startAt', start.toISOString());",
+                  "pm.collectionVariables.set('endAt', new Date(start.getTime() + 3600 * 1000).toISOString());"
+                ]
+              }
+            },
+            {
+              "listen": "test",
+              "script": {
+                "type": "text/javascript",
+                "exec": [
+                  "pm.test('Status 201', () => pm.response.to.have.status(201));",
+                  "pm.test('Créneau libre', () => pm.expect(pm.response.json().isBooked).to.eql(false));",
+                  "pm.collectionVariables.set('slotId', pm.response.json()._id);"
+                ]
+              }
+            }
+          ],
+          "request": {
+            "method": "POST",
+            "header": [
+              {
+                "key": "Content-Type",
+                "value": "application/json"
+              }
+            ],
+            "url": {
+              "raw": "{{baseUrl}}/api/slots",
+              "host": [
+                "{{baseUrl}}"
+              ],
+              "path": [
+                "api",
+                "slots"
+              ]
+            },
+            "body": {
+              "mode": "raw",
+              "raw": "{\n  \"tutorId\": \"{{tutorId}}\",\n  \"startAt\": \"{{startAt}}\",\n  \"endAt\": \"{{endAt}}\"\n}",
+              "options": {
+                "raw": {
+                  "language": "json"
+                }
+              }
+            }
+          }
+        },
+        {
+          "name": "GET /api/slots?tutorId=&available=true",
+          "event": [
+            {
+              "listen": "test",
+              "script": {
+                "type": "text/javascript",
+                "exec": [
+                  "pm.test('Status 200', () => pm.response.to.have.status(200));",
+                  "pm.test('Le créneau est disponible', () => pm.expect(pm.response.json().length).to.eql(1));"
+                ]
+              }
+            }
+          ],
+          "request": {
+            "method": "GET",
+            "header": [],
+            "url": {
+              "raw": "{{baseUrl}}/api/slots?tutorId={{tutorId}}&available=true",
+              "host": [
+                "{{baseUrl}}"
+              ],
+              "path": [
+                "api",
+                "slots"
+              ],
+              "query": [
+                {
+                  "key": "tutorId",
+                  "value": "{{tutorId}}"
+                },
+                {
+                  "key": "available",
+                  "value": "true"
+                }
+              ]
+            }
+          }
+        },
+        {
+          "name": "POST /api/slots - créneau dans le passé (400)",
+          "event": [
+            {
+              "listen": "test",
+              "script": {
+                "type": "text/javascript",
+                "exec": [
+                  "pm.test('Status 400', () => pm.response.to.have.status(400));"
+                ]
+              }
+            }
+          ],
+          "request": {
+            "method": "POST",
+            "header": [
+              {
+                "key": "Content-Type",
+                "value": "application/json"
+              }
+            ],
+            "url": {
+              "raw": "{{baseUrl}}/api/slots",
+              "host": [
+                "{{baseUrl}}"
+              ],
+              "path": [
+                "api",
+                "slots"
+              ]
+            },
+            "body": {
+              "mode": "raw",
+              "raw": "{\n  \"tutorId\": \"{{tutorId}}\",\n  \"startAt\": \"2020-01-01T10:00:00Z\",\n  \"endAt\": \"2020-01-01T11:00:00Z\"\n}",
               "options": {
                 "raw": {
                   "language": "json"
@@ -274,19 +628,145 @@
       "name": "Appointments",
       "item": [
         {
-          "name": "GET /api/appointments",
+          "name": "POST /api/appointments",
           "event": [
             {
               "listen": "test",
               "script": {
                 "type": "text/javascript",
                 "exec": [
-                  "pm.test(\"Status code is 200\", function () {",
-                  "  pm.response.to.have.status(200)",
-                  "})",
-                  "pm.test(\"Response is an array\", function () {",
-                  "  pm.expect(pm.response.json()).to.be.an(\"array\")",
-                  "})"
+                  "pm.test('Status 201', () => pm.response.to.have.status(201));",
+                  "pm.test('Statut PENDING', () => pm.expect(pm.response.json().status).to.eql('PENDING'));",
+                  "pm.collectionVariables.set('appointmentId', pm.response.json()._id);"
+                ]
+              }
+            }
+          ],
+          "request": {
+            "method": "POST",
+            "header": [
+              {
+                "key": "Content-Type",
+                "value": "application/json"
+              }
+            ],
+            "url": {
+              "raw": "{{baseUrl}}/api/appointments",
+              "host": [
+                "{{baseUrl}}"
+              ],
+              "path": [
+                "api",
+                "appointments"
+              ]
+            },
+            "body": {
+              "mode": "raw",
+              "raw": "{\n  \"tutorId\": \"{{tutorId}}\",\n  \"studentId\": \"{{studentId}}\",\n  \"slotId\": \"{{slotId}}\",\n  \"subject\": \"Mathématiques\",\n  \"note\": \"Préparation du bac\"\n}",
+              "options": {
+                "raw": {
+                  "language": "json"
+                }
+              }
+            }
+          }
+        },
+        {
+          "name": "POST /api/appointments - créneau déjà réservé (409)",
+          "event": [
+            {
+              "listen": "test",
+              "script": {
+                "type": "text/javascript",
+                "exec": [
+                  "pm.test('Status 409', () => pm.response.to.have.status(409));"
+                ]
+              }
+            }
+          ],
+          "request": {
+            "method": "POST",
+            "header": [
+              {
+                "key": "Content-Type",
+                "value": "application/json"
+              }
+            ],
+            "url": {
+              "raw": "{{baseUrl}}/api/appointments",
+              "host": [
+                "{{baseUrl}}"
+              ],
+              "path": [
+                "api",
+                "appointments"
+              ]
+            },
+            "body": {
+              "mode": "raw",
+              "raw": "{\n  \"tutorId\": \"{{tutorId}}\",\n  \"studentId\": \"{{studentId}}\",\n  \"slotId\": \"{{slotId}}\",\n  \"subject\": \"Mathématiques\"\n}",
+              "options": {
+                "raw": {
+                  "language": "json"
+                }
+              }
+            }
+          }
+        },
+        {
+          "name": "PUT /api/appointments/:id - le tuteur accepte",
+          "event": [
+            {
+              "listen": "test",
+              "script": {
+                "type": "text/javascript",
+                "exec": [
+                  "pm.test('Status 200', () => pm.response.to.have.status(200));",
+                  "pm.test('Statut CONFIRMED', () => pm.expect(pm.response.json().status).to.eql('CONFIRMED'));"
+                ]
+              }
+            }
+          ],
+          "request": {
+            "method": "PUT",
+            "header": [
+              {
+                "key": "Content-Type",
+                "value": "application/json"
+              }
+            ],
+            "url": {
+              "raw": "{{baseUrl}}/api/appointments/{{appointmentId}}",
+              "host": [
+                "{{baseUrl}}"
+              ],
+              "path": [
+                "api",
+                "appointments",
+                "{{appointmentId}}"
+              ]
+            },
+            "body": {
+              "mode": "raw",
+              "raw": "{\n  \"status\": \"CONFIRMED\"\n}",
+              "options": {
+                "raw": {
+                  "language": "json"
+                }
+              }
+            }
+          }
+        },
+        {
+          "name": "GET /api/appointments?studentId=",
+          "event": [
+            {
+              "listen": "test",
+              "script": {
+                "type": "text/javascript",
+                "exec": [
+                  "pm.test('Status 200', () => pm.response.to.have.status(200));",
+                  "pm.test('Un rendez-vous', () => pm.expect(pm.response.json().length).to.eql(1));"
                 ]
               }
             }
@@ -295,31 +775,32 @@
             "method": "GET",
             "header": [],
             "url": {
-              "raw": "{{baseUrl}}/api/appointments",
+              "raw": "{{baseUrl}}/api/appointments?studentId={{studentId}}",
               "host": [
                 "{{baseUrl}}"
               ],
               "path": [
                 "api",
                 "appointments"
+              ],
+              "query": [
+                {
+                  "key": "studentId",
+                  "value": "{{studentId}}"
+                }
               ]
             }
           }
         },
         {
-          "name": "POST /api/appointments",
+          "name": "POST /api/appointments - champ manquant (400)",
           "event": [
             {
               "listen": "test",
               "script": {
                 "type": "text/javascript",
                 "exec": [
-                  "pm.test(\"Status code is 201\", function () {",
-                  "  pm.response.to.have.status(201)",
-                  "})",
-                  "pm.test(\"Response has an id\", function () {",
-                  "  pm.expect(pm.response.json()).to.have.property(\"id\")",
-                  "})"
+                  "pm.test('Status 400', () => pm.response.to.have.status(400));"
                 ]
               }
             }
@@ -344,7 +825,7 @@
             },
             "body": {
               "mode": "raw",
-              "raw": "{\n  \"tutorId\": 1,\n  \"studentId\": 3,\n  \"slotId\": 20,\n  \"subject\": \"Mathématiques\",\n  \"note\": \"Préparation du bac\"\n}",
+              "raw": "{\n  \"studentId\": \"{{studentId}}\"\n}",
               "options": {
                 "raw": {
                   "language": "json"
@@ -352,21 +833,22 @@
               }
             }
           }
-        },
+        }
+      ]
+    },
+    {
+      "name": "Reviews",
+      "item": [
         {
-          "name": "POST /api/appointments - missing field (400)",
+          "name": "POST /api/reviews",
           "event": [
             {
               "listen": "test",
               "script": {
                 "type": "text/javascript",
                 "exec": [
-                  "pm.test(\"Status code is 400\", function () {",
-                  "  pm.response.to.have.status(400)",
-                  "})",
-                  "pm.test(\"Response has an error message\", function () {",
-                  "  pm.expect(pm.response.json()).to.have.property(\"error\")",
-                  "})"
+                  "pm.test('Status 201', () => pm.response.to.have.status(201));",
+                  "pm.collectionVariables.set('reviewId', pm.response.json()._id);"
                 ]
               }
             }
@@ -380,23 +862,220 @@
               }
             ],
             "url": {
-              "raw": "{{baseUrl}}/api/appointments",
+              "raw": "{{baseUrl}}/api/reviews",
               "host": [
                 "{{baseUrl}}"
               ],
               "path": [
                 "api",
-                "appointments"
+                "reviews"
               ]
             },
             "body": {
               "mode": "raw",
-              "raw": "{\n  \"studentId\": 3\n}",
+              "raw": "{\n  \"tutorId\": \"{{tutorId}}\",\n  \"studentName\": \"Léa\",\n  \"rating\": 5,\n  \"comment\": \"Très claire !\"\n}",
               "options": {
                 "raw": {
                   "language": "json"
                 }
               }
+            }
+          }
+        },
+        {
+          "name": "GET /api/reviews?tutorId=",
+          "event": [
+            {
+              "listen": "test",
+              "script": {
+                "type": "text/javascript",
+                "exec": [
+                  "pm.test('Status 200', () => pm.response.to.have.status(200));"
+                ]
+              }
+            }
+          ],
+          "request": {
+            "method": "GET",
+            "header": [],
+            "url": {
+              "raw": "{{baseUrl}}/api/reviews?tutorId={{tutorId}}",
+              "host": [
+                "{{baseUrl}}"
+              ],
+              "path": [
+                "api",
+                "reviews"
+              ],
+              "query": [
+                {
+                  "key": "tutorId",
+                  "value": "{{tutorId}}"
+                }
+              ]
+            }
+          }
+        },
+        {
+          "name": "POST /api/reviews - note invalide (400)",
+          "event": [
+            {
+              "listen": "test",
+              "script": {
+                "type": "text/javascript",
+                "exec": [
+                  "pm.test('Status 400', () => pm.response.to.have.status(400));"
+                ]
+              }
+            }
+          ],
+          "request": {
+            "method": "POST",
+            "header": [
+              {
+                "key": "Content-Type",
+                "value": "application/json"
+              }
+            ],
+            "url": {
+              "raw": "{{baseUrl}}/api/reviews",
+              "host": [
+                "{{baseUrl}}"
+              ],
+              "path": [
+                "api",
+                "reviews"
+              ]
+            },
+            "body": {
+              "mode": "raw",
+              "raw": "{\n  \"tutorId\": \"{{tutorId}}\",\n  \"studentName\": \"Léa\",\n  \"rating\": 9\n}",
+              "options": {
+                "raw": {
+                  "language": "json"
+                }
+              }
+            }
+          }
+        }
+      ]
+    },
+    {
+      "name": "Nettoyage",
+      "item": [
+        {
+          "name": "DELETE /api/appointments/:id",
+          "event": [
+            {
+              "listen": "test",
+              "script": {
+                "type": "text/javascript",
+                "exec": [
+                  "pm.test('Status 204', () => pm.response.to.have.status(204));"
+                ]
+              }
+            }
+          ],
+          "request": {
+            "method": "DELETE",
+            "header": [],
+            "url": {
+              "raw": "{{baseUrl}}/api/appointments/{{appointmentId}}",
+              "host": [
+                "{{baseUrl}}"
+              ],
+              "path": [
+                "api",
+                "appointments",
+                "{{appointmentId}}"
+              ]
+            }
+          }
+        },
+        {
+          "name": "DELETE /api/tutors/:id (supprime aussi créneaux et avis)",
+          "event": [
+            {
+              "listen": "test",
+              "script": {
+                "type": "text/javascript",
+                "exec": [
+                  "pm.test('Status 204', () => pm.response.to.have.status(204));"
+                ]
+              }
+            }
+          ],
+          "request": {
+            "method": "DELETE",
+            "header": [],
+            "url": {
+              "raw": "{{baseUrl}}/api/tutors/{{tutorId}}",
+              "host": [
+                "{{baseUrl}}"
+              ],
+              "path": [
+                "api",
+                "tutors",
+                "{{tutorId}}"
+              ]
+            }
+          }
+        },
+        {
+          "name": "GET /api/reviews/:id - supprimé avec le tuteur (404)",
+          "event": [
+            {
+              "listen": "test",
+              "script": {
+                "type": "text/javascript",
+                "exec": [
+                  "pm.test('Status 404', () => pm.response.to.have.status(404));"
+                ]
+              }
+            }
+          ],
+          "request": {
+            "method": "GET",
+            "header": [],
+            "url": {
+              "raw": "{{baseUrl}}/api/reviews/{{reviewId}}",
+              "host": [
+                "{{baseUrl}}"
+              ],
+              "path": [
+                "api",
+                "reviews",
+                "{{reviewId}}"
+              ]
+            }
+          }
+        },
+        {
+          "name": "DELETE /api/users/:id",
+          "event": [
+            {
+              "listen": "test",
+              "script": {
+                "type": "text/javascript",
+                "exec": [
+                  "pm.test('Status 204', () => pm.response.to.have.status(204));"
+                ]
+              }
+            }
+          ],
+          "request": {
+            "method": "DELETE",
+            "header": [],
+            "url": {
+              "raw": "{{baseUrl}}/api/users/{{studentId}}",
+              "host": [
+                "{{baseUrl}}"
+              ],
+              "path": [
+                "api",
+                "users",
+                "{{studentId}}"
+              ]
             }
           }
         }
@@ -407,6 +1086,34 @@
     {
       "key": "baseUrl",
       "value": "http://localhost:3000"
+    },
+    {
+      "key": "studentId",
+      "value": ""
+    },
+    {
+      "key": "tutorId",
+      "value": ""
+    },
+    {
+      "key": "slotId",
+      "value": ""
+    },
+    {
+      "key": "appointmentId",
+      "value": ""
+    },
+    {
+      "key": "reviewId",
+      "value": ""
+    },
+    {
+      "key": "startAt",
+      "value": ""
+    },
+    {
+      "key": "endAt",
+      "value": ""
     }
   ]
 }

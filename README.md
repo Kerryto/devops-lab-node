@@ -16,8 +16,17 @@ It demonstrates a realistic workflow: **PLAN (Jira) → CODE (Git/VS Code) → B
 
 ```bash
 npm ci
+cp .env.example .env # puis mettre l'URI MongoDB Atlas dans MONGO_URI
+npm run seed         # (optionnel) données d'exemple dans Atlas
 npm run dev          # http://localhost:3000
 npm test -- --coverage
+```
+
+Au démarrage, le terminal doit afficher :
+
+```
+Connected to MongoDB : tutormatch
+API running at http://localhost:3000
 ```
 
 Open `coverage/index.html` for a visual coverage report (locally).
@@ -32,16 +41,33 @@ Open `coverage/index.html` for a visual coverage report (locally).
 - `GET /info` – returns `{ name, version, node, uptime }`
 - `GET /boom` – triggers an error to test the global error handler
 
+### API TutorMatch (MongoDB, Lab 7)
+
+CRUD complet (`GET /`, `GET /:id`, `POST /`, `PUT /:id`, `DELETE /:id`) sur :
+
+| Ressource | Filtres |
+|---|---|
+| `/api/users` | `?role=` |
+| `/api/tutors` | `?city=` `?subject=` `?maxPrice=` |
+| `/api/subjects` | `?level=` |
+| `/api/slots` | `?tutorId=` `?available=true` |
+| `/api/appointments` | `?studentId=` `?tutorId=` `?status=` |
+| `/api/reviews` | `?tutorId=` `?minRating=` |
+
+Codes : 200, 201, 204 ; 400 (champ manquant/invalide, id mal formé), 404, 409 (doublon, créneau déjà réservé).
+
 Routes are **auto-mounted** from `src/routes/auto/*.route.js` so each student can add a file without touching `src/app.js` (fewer merge conflicts).
 
 ---
 
 ## Tests
 
-- **Integration tests** (Supertest) target HTTP endpoints in `test/*.test.js`.
-- **Unit tests** target internal logic in `test/unit/*.test.js`.
+- **Integration tests** (Supertest + Mongoose) in `test/integration/*.test.js` : route → contrôleur → modèle → MongoDB.
+  La base est une **MongoDB en mémoire** (`mongodb-memory-server`, démarrée dans `test/helpers/globalSetup.js`) :
+  les tests et la CI n'ont pas besoin d'Atlas ni du mot de passe.
+- **Unit tests** in `test/unit/*.test.js` : fonctions de validation, schémas (`validate()`), query helpers (`getFilter()`), sans base.
 
-Coverage thresholds (Lines/Functions/Statements ≥ 80%, Branches ≥ 70%) are set in `package.json`.  
+Coverage thresholds (Lines/Functions/Statements ≥ 80%, Branches ≥ 70%) are set in `vitest.config.js`.  
 If coverage drops below thresholds, CI fails and blocks the merge (quality gate).
 
 ---
@@ -77,13 +103,18 @@ A workflow is included at `.github/workflows/ci.yml` that runs on pushes and PRs
 
 ```
 src/
-  app.js          # Express app (auto-mount + global error handler)
-  index.js        # server entry (not used by tests)
-  routes/auto/    # students add *.route.js files here
-  utils/          # small testable helpers
+  app.js          # Express app (routes /api/* + auto-mount + global error handler)
+  index.js        # connexion MongoDB puis démarrage du serveur
+  db/             # mongo.js (connexion), seed.js (données d'exemple)
+  models/         # schémas Mongoose + middleware + query helpers
+  controllers/    # logique métier et validation
+  routes/         # *.routes.js : URL → fonction du contrôleur (aucune logique)
+  routes/auto/    # /info, /version, /boom (auto-montées)
+  utils/          # validation.js, errorHandler.js, ...
 test/
-  *.test.js       # integration (HTTP) tests
-  unit/*.test.js  # pure unit tests
+  integration/    # tests HTTP + MongoDB en mémoire
+  unit/           # tests unitaires purs
+  helpers/        # démarrage de la base de test
 ```
 
 ---
@@ -94,5 +125,6 @@ test/
 - `npm test` – run all tests (Vitest)
 - `npm test -- --coverage` – with coverage
 - `npm run lint` – ESLint check
+- `npm run seed` – remplit la base Atlas avec des données d'exemple (vide les collections avant)
 
 Enjoy the lab!
