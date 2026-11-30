@@ -3,9 +3,9 @@
  * Focus: HTTP behavior & payload shape.
  */
 import request from 'supertest'
-import app from '../src/app.js'
+import app from '../../src/app.js'
 import { describe, it, expect } from 'vitest'
-import { getPackageInfo } from '../src/utils/appInfo.js'
+import { getPackageInfo } from '../../src/utils/appInfo.js'
 
 describe('GET /version', () => {
   it('returns package version as a non-empty string', async () => {
