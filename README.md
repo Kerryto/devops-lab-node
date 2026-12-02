@@ -14,13 +14,29 @@ It demonstrates a realistic workflow: **PLAN (Jira) → CODE (Git/VS Code) → B
 
 ## Quickstart
 
+Application MERN : **backend/** (Express + MongoDB Atlas) et **frontend/** (React + Vite).
+Il faut deux terminaux.
+
+**Terminal 1 – backend** (http://localhost:3000)
+
 ```bash
+cd backend
 npm ci
 cp .env.example .env # puis mettre l'URI MongoDB Atlas dans MONGO_URI
 npm run seed         # (optionnel) données d'exemple dans Atlas
-npm run dev          # http://localhost:3000
+npm run dev
 npm test -- --coverage
 ```
+
+**Terminal 2 – frontend** (http://localhost:5173)
+
+```bash
+cd frontend
+npm ci
+npm run dev
+```
+
+Vite redirige les appels `fetch('/api/...')` vers le backend (proxy dans `frontend/vite.config.js`).
 
 Au démarrage, le terminal doit afficher :
 
@@ -37,6 +53,7 @@ Open `coverage/index.html` for a visual coverage report (locally).
 
 - `GET /` – basic JSON greeting
 - `GET /health` – health check (200 OK)
+- `GET /api` – message d'accueil de l'API (affiché par le frontend)
 - `GET /version` – returns `{ version }` from `package.json`
 - `GET /info` – returns `{ name, version, node, uptime }`
 - `GET /boom` – triggers an error to test the global error handler
@@ -86,10 +103,8 @@ If you install **GitHub for Jira**, issues will link automatically when the key 
 
 A workflow is included at `.github/workflows/ci.yml` that runs on pushes and PRs to `main`:
 
-- Install Node and deps
-- `npm run lint`
-- `npm test -- --coverage`
-- Upload `coverage/` as an artifact
+- **build-and-test** (dossier `backend/`) : `npm ci`, `npm run lint`, `npm test -- --coverage`, upload de `coverage/`
+- **frontend** (dossier `frontend/`) : `npm ci`, `npm run lint`, `npm run build`
 
 > Badge (enable after first run):
 >
@@ -102,19 +117,28 @@ A workflow is included at `.github/workflows/ci.yml` that runs on pushes and PRs
 ## Project layout
 
 ```
-src/
-  app.js          # Express app (routes /api/* + auto-mount + global error handler)
-  index.js        # connexion MongoDB puis démarrage du serveur
-  db/             # mongo.js (connexion), seed.js (données d'exemple)
-  models/         # schémas Mongoose + middleware + query helpers
-  controllers/    # logique métier et validation
-  routes/         # *.routes.js : URL → fonction du contrôleur (aucune logique)
-  routes/auto/    # /info, /version, /boom (auto-montées)
-  utils/          # validation.js, errorHandler.js, ...
-test/
-  integration/    # tests HTTP + MongoDB en mémoire
-  unit/           # tests unitaires purs
-  helpers/        # démarrage de la base de test
+backend/
+  src/
+    app.js          # Express app (routes /api/* + auto-mount + global error handler)
+    index.js        # connexion MongoDB puis démarrage du serveur
+    db/             # mongo.js (connexion), seed.js (données d'exemple)
+    models/         # schémas Mongoose + middleware + query helpers
+    controllers/    # logique métier et validation
+    routes/         # *.routes.js : URL → fonction du contrôleur (aucune logique)
+    routes/auto/    # /info, /version, /boom (auto-montées)
+    utils/          # validation.js, errorHandler.js, ...
+  test/
+    integration/    # tests HTTP + MongoDB en mémoire
+    unit/           # tests unitaires purs
+    helpers/        # démarrage de la base de test
+frontend/
+  vite.config.js  # proxy /api → http://localhost:3000
+  src/
+    App.jsx       # React Router : /, /tutors, /slots, /appointments, /reviews, /users
+    api.js        # fetch vers l'API (gestion des erreurs { error, message })
+    hooks/        # useCollection : charger / créer / modifier / supprimer
+    components/   # Header, TutorRow, UserRow (PropTypes), formulaires contrôlés…
+    pages/        # une page par ressource
 ```
 
 ---

@@ -1,7 +1,7 @@
 /**
  * Express app configuration.
  * Responsibilities:
- *  - Base routes (/, /health)
+ *  - Base routes (/, /health, /api)
  *  - API TutorMatch (/api/users, /api/tutors, /api/subjects, /api/slots, /api/appointments, /api/reviews)
  *  - Auto-mount all routers in src/routes/auto/*.route.js
  *  - Global error handler (consistent JSON for errors)
@@ -28,6 +28,8 @@ app.use(express.json())
 // Simple root + health endpoints
 app.get('/', (_req, res) => res.json({ ok: true, message: 'Hello from CI/CD demo 👋' }))
 app.get('/health', (_req, res) => res.status(200).send('OK'))
+// Lab 8 : point d'entrée de l'API appelé par le frontend React (proxy Vite /api → :3000)
+app.get('/api', (_req, res) => res.json({ ok: true, message: 'Bienvenue sur l’API TutorMatch 👋' }))
 
 // API TutorMatch (Lab 7 : MVC + MongoDB) — routes → contrôleurs → modèles Mongoose
 app.use('/api/users', userRoutes)
